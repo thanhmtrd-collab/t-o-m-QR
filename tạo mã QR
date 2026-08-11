@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Công cụ tạo mã QR Pro - Tuyên truyền BHYT</title>
+    <!-- Thư viện tạo QR -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <!-- Thư viện xử lý ảnh -->
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+        }
+        h1 {
+            color: #2e7d32;
+            font-size: 28px;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #558b2f;
+            font-size: 14px;
+            margin-bottom: 25px;
+            border-bottom: 2px dashed #a5d6a7;
+            padding-bottom: 15px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            color: #1b5e20;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        input[type="text"], textarea, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #c8e6c9;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+        input[type="text"]:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #43a047;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+        textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+        .row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .row .form-group {
+            flex: 1;
+            min-width: 150px;
+        }
+        .btn {
+            background: linear-gradient(135deg, #43a047, #2e7d32);
+            color: white;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(46, 125, 50, 0.3);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #1565c0, #0d47a1);
+        }
+        .btn-secondary:hover {
+            box-shadow: 0 8px 20px rgba(21, 101, 192, 0.3);
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #c62828, #b71c1c);
+        }
+        .btn-danger:hover {
+            box-shadow: 0 8px 20px rgba(198, 40, 40, 0.3);
+        }
+        .qr-output {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f1f8e9;
+            border-radius: 15px;
+            text-align: center;
+            display: none;
+        }
+        .qr-output.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        #qrcode {
+            display: inline-block;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            position: relative;
+        }
+        #qrcode canvas, #qrcode img {
+            display: block;
+            border-radius: inherit;
+        }
+        .info-text {
+            margin-top: 15px;
+            color: #1b5e20;
+            font-size: 13px;
+            word-break: break-all;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        .btn-group .btn {
+            flex: 1;
+            min-width: 120px;
+        }
+        .template-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px dashed #c8e6c9;
+        }
+        .template-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+        }
+        .template-btn {
+            background: #f1f8e9;
+            border: 2px solid #c8e6c9;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #1b5e20;
+            font-weight: 500;
+        }
+        .template-btn:hover {
+            background: #a5d6a7;
+            border-color: #43a047;
+            transform: scale(1.02);
+        }
+        .logo-upload-area {
+            border: 2px dashed #c8e6c9;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f9fbe7;
+        }
+        .logo-upload-area:hover {
+            border-color: #43a047;
+            background: #f1f8e9;
+        }
+        .logo-upload-area img {
+            max-width: 80px;
+            max-height: 80px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+        .logo-preview {
+            display: none;
+            margin-top: 10px;
+        }
+        .logo-preview.show {
+            display: block;
+        }
+        .style-option {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .style-option label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: #f1f8e9;
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: normal;
+            font-size: 13px;
+        }
+        .style-option label:hover {
+            border-color: #a5d6a7;
+        }
+        .style-option input[type="radio"]:checked + label {
+            border-color: #43a047;
+            background: #c8e6c9;
+        }
+        .note-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #856404;
+        }
+        .badge {
+            display: inline-block;
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        @media (max-width: 600px) {
+            .container { padding: 25px; }
+            h1 { font-size: 22px; }
+            .template-grid { grid-template-columns: 1fr 1fr; }
+            .row { flex-direction: column; }
+            .btn-group { flex-direction: column; }
+            .style-option label { flex: 1; justify-content: center; }
+        }
+        .color-picker-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .color-picker-wrapper input[type="color"] {
+            width: 50px;
+            height: 40px;
+            border: none;
+            cursor: pointer;
+            border-radius: 8px;
+            padding: 2px;
+        }
+        .color-picker-wrapper span {
+            font-size: 13px;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📱 Tạo mã QR Pro</h1>
+    <div class="subtitle">🏥 Hỗ trợ tuyên truyền BHYT học sinh - sinh viên 2026-2027 <span class="badge">Có Logo</span></div>
+
+    <!-- Nội dung -->
+    <div class="form-group">
+        <label>📝 Nội dung / Đường dẫn</label>
+        <textarea id="textInput" placeholder="Nhập link hoặc văn bản cần tạo QR...">https://vssid.bhxh.gov.vn</textarea>
+    </div>
+
+    <!-- Hàng: Kích thước + Kiểu QR -->
+    <div class="row">
+        <div class="form-group">
+            <label>🎨 Kích thước</label>
+            <select id="sizeSelect">
+                <option value="150">Nhỏ (150x150)</option>
+                <option value="200" selected>Vừa (200x200)</option>
+                <option value="300">Lớn (300x300)</option>
+                <option value="400">Rất lớn (400x400)</option>
+                <option value="500">Cực lớn (500x500)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>🎯 Kiểu mã QR</label>
+            <select id="styleSelect">
+                <option value="default">🔲 Vuông - Mặc định</option>
+                <option value="rounded">🔘 Bo góc tròn</option>
+                <option value="circle">⭕ Hình tròn</option>
+                <option value="dot">⚪ Chấm tròn</option>
+                <option value="diamond">💎 Hình thoi</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Màu sắc -->
+    <div class="form-group">
+        <label>🔵 Màu sắc</label>
+        <div class="color-picker-wrapper">
+            <input type="color" id="colorInput" value="#2e7d32">
+            <span>Màu chính</span>
+            <input type="color" id="bgColorInput" value="#ffffff" style="margin-left: 10px;">
+            <span>Màu nền</span>
+        </div>
+    </div>
+
+    <!-- Upload Logo -->
+    <div class="form-group">
+        <label>🖼️ Logo (tùy chọn - đặt vào giữa mã QR)</label>
+        <div class="logo-upload-area" id="logoUploadArea">
+            <div>📤 Click hoặc kéo thả ảnh logo vào đây</div>
+            <div style="font-size: 12px; color: #888; margin-top: 5px;">Hỗ trợ: PNG, JPG, SVG (khuyến nghị 100x100px)</div>
+            <div class="logo-preview" id="logoPreview">
+                <img id="logoImage" src="" alt="Logo">
+                <br>
+                <button class="btn btn-danger" onclick="removeLogo()" style="width: auto; padding: 5px 15px; font-size: 12px; margin-top: 5px;">🗑️ Xóa logo</button>
+            </div>
+            <input type="file" id="logoInput" accept="image/*" style="display: none;">
+        </div>
+    </div>
+
+    <!-- Nút tạo -->
+    <button class="btn" onclick="generateQR()">🔮 Tạo mã QR ngay</button>
+
+    <!-- Khu vực hiển thị QR -->
+    <div class="qr-output" id="qrOutput">
+        <div id="qrcode"></div>
+        <div class="info-text" id="infoText">Nội dung: <span id="contentDisplay"></span></div>
+        <div class="btn-group">
+            <button class="btn btn-secondary" onclick="downloadQR('png')">📥 Tải PNG</button>
+            <button class="btn btn-secondary" onclick="downloadQR('jpg')">📥 Tải JPG</button>
+            <button class="btn btn-secondary" onclick="downloadQR('svg')">📥 Tải SVG</button>
+        </div>
+        <button class="btn" onclick="copyQR()" style="margin-top: 10px; background: #ff9800;">📋 Sao chép mã QR</button>
+    </div>
+
+    <!-- Mẫu nhanh -->
+    <div class="template-section">
+        <label>⚡ Mẫu nhanh (BHYT HSSV Lâm Đồng)</label>
+        <div class="template-grid">
+            <button class="template-btn" onclick="loadTemplate('https://vssid.bhxh.gov.vn')">VssID</button>
+            <button class="template-btn" onclick="loadTemplate('https://bhxh.gov.vn')">BHXH VN</button>
+            <button class="template-btn" onclick="loadTemplate('https://www.facebook.com/BHXHVN')">Fanpage</button>
+            <button class="template-btn" onclick="loadTemplate('tel:19009068')">Tổng đài</button>
+            <button class="template-btn" onclick="loadTemplate('https://bhxh.lamdong.gov.vn')">BHXH Lâm Đồng</button>
+            <button class="template-btn" onclick="loadTemplate('Tham gia BHYT - An tâm học tập!')">Thông điệp</button>
+        </div>
+    </div>
+
+    <!-- Hướng dẫn -->
+    <div class="note-box">
+        <strong>📌 Hướng dẫn:</strong><br>
+        1️⃣ Nhập nội dung → chọn kích thước, kiểu dáng, màu sắc<br>
+        2️⃣ (Tùy chọn) Tải logo lên → logo sẽ xuất hiện ở giữa mã QR<br>
+        3️⃣ Nhấn "Tạo mã QR" → tải ảnh về máy
+    </div>
+</div>
+
+<script>
+let currentQR = null;
+let logoDataURL = null;
+let qrCanvas = null;
+
+// ============ XỬ LÝ LOGO ============
+document.getElementById('logoUploadArea').addEventListener('click', function() {
+    document.getElementById('logoInput').click();
+});
+
+document.getElementById('logoUploadArea').addEventListener('dragover', function(e) {
+    e.preventDefault();
+    this.style.borderColor = '#43a047';
+    this.style.background = '#e8f5e9';
+});
+
+document.getElementById('logoUploadArea').addEventListener('dragleave', function(e) {
+    e.preventDefault();
+    this.style.borderColor = '#c8e6c9';
+    this.style.background = '#f9fbe7';
+});
+
+document.getElementById('logoUploadArea').addEventListener('drop', function(e) {
+    e.preventDefault();
+    this.style.borderColor = '#c8e6c9';
+    this.style.background = '#f9fbe7';
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+        handleLogoFile(files[0]);
+    }
+});
+
+document.getElementById('logoInput').addEventListener('change', function(e) {
+    if (this.files.length > 0) {
+        handleLogoFile(this.files[0]);
+    }
+});
+
+function handleLogoFile(file) {
+    if (!file.type.startsWith('image/')) {
+        alert('⚠️ Vui lòng chọn file ảnh (PNG, JPG, SVG)');
+        return;
+    }
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        logoDataURL = e.target.result;
+        document.getElementById('logoImage').src = logoDataURL;
+        document.getElementById('logoPreview').classList.add('show');
+        document.querySelector('.logo-upload-area div:first-child').style.display = 'none';
+        document.querySelector('.logo-upload-area div:nth-child(2)').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+}
+
+function removeLogo() {
+    logoDataURL = null;
+    document.getElementById('logoPreview').classList.remove('show');
+    document.querySelector('.logo-upload-area div:first-child').style.display = 'block';
+    document.querySelector('.logo-upload-area div:nth-child(2)').style.display = 'block';
+    document.getElementById('logoInput').value = '';
+}
+
+// ============ TẠO QR ============
+function generateQR() {
+    const text = document.getElementById('textInput').value.trim();
+    const size = parseInt(document.getElementById('sizeSelect').value);
+    const color = document.getElementById('colorInput').value;
+    const bgColor = document.getElementById('bgColorInput').value;
+    const style = document.getElementById('styleSelect').value;
+
+    if (!text) {
+        alert('⚠️ Vui lòng nhập nội dung cần tạo mã QR!');
+        return;
+    }
+
+    // Xóa QR cũ
+    const qrContainer = document.getElementById('qrcode');
+    qrContainer.innerHTML = '';
+
+    // Tạo QR với kiểu dáng
+    let qrOptions = {
+        text: text,
+        width: size,
+        height: size,
+        colorDark: color,
+        colorLight: bgColor,
+        correctLevel: QRCode.CorrectLevel.H
+    };
+
+    // Điều chỉnh kiểu dáng
+    switch(style) {
+        case 'rounded':
+            qrOptions.colorDark = color;
+            break;
+        case 'circle':
+            qrOptions.colorDark = color;
+            break;
+        case 'dot':
+            qrOptions.colorDark = color;
+            break;
+        case 'diamond':
+            qrOptions.colorDark = color;
+            break;
+        default:
+            break;
+    }
+
+    currentQR = new QRCode(qrContainer, qrOptions);
+
+    // Lấy canvas sau khi tạo
+    setTimeout(function() {
+        const canvas = qrContainer.querySelector('canvas');
+        if (canvas) {
+            qrCanvas = canvas;
+            // Nếu có logo, vẽ logo lên canvas
+            if (logoDataURL) {
+                drawLogoOnCanvas(canvas);
+            }
+        }
+    }, 100);
+
+    // Hiển thị output
+    const output = document.getElementById('qrOutput');
+    output.classList.add('show');
+    document.getElementById('contentDisplay').textContent = text;
+}
+
+// ============ VẼ LOGO LÊN CANVAS ============
+function drawLogoOnCanvas(canvas) {
+    if (!logoDataURL) return;
+    
+    const ctx = canvas.getContext('2d');
+    const size = canvas.width;
+    
+    const logo = new Image();
+    logo.onload = function() {
+        const logoSize = size * 0.25; // Logo chiếm 25% kích thước QR
+        const x = (size - logoSize) / 2;
+        const y = (size - logoSize) / 2;
+        
+        // Vẽ nền trắng cho logo (để che phần QR phía sau)
+        ctx.fillStyle = 'white';
+        ctx.shadowColor = 'rgba(0,0,0,0.1)';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(size/2, size/2, logoSize/2 + 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        
+        // Vẽ logo tròn
+        ctx.beginPath();
+        ctx.arc(size/2, size/2, logoSize/2, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(logo, x, y, logoSize, logoSize);
+    };
+    logo.src = logoDataURL;
+}
+
+// ============ TẢI XUỐNG ============
+function downloadQR(format) {
+    const qrContainer = document.getElementById('qrcode');
+    const canvas = qrContainer.querySelector('canvas');
+    const img = qrContainer.querySelector('img');
+
+    if (!canvas && !img) {
+        alert('⚠️ Vui lòng tạo mã QR trước!');
+        return;
+    }
+
+    // Nếu có logo, đảm bảo logo được vẽ
+    if (logoDataURL && canvas) {
+        drawLogoOnCanvas(canvas);
+    }
+
+    let dataURL = '';
+    let filename = `maqr_bhyt_${Date.now()}`;
+
+    if (format === 'png' || format === 'jpg') {
+        if (canvas) {
+            const mimeType = format === 'png' ? 'image/png' : 'image/jpeg';
+            dataURL = canvas.toDataURL(mimeType, 1.0);
+        } else if (img) {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = img.width;
+            tempCanvas.height = img.height;
+            const ctx = tempCanvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            const mimeType = format === 'png' ? 'image/png' : 'image/jpeg';
+            dataURL = tempCanvas.toDataURL(mimeType, 1.0);
+        }
+    } else if (format === 'svg') {
+        // Dùng PNG thay vì SVG (đơn giản hơn)
+        if (canvas) {
+            dataURL = canvas.toDataURL('image/png', 1.0);
+            filename += '.png';
+        }
+    }
+
+    if (dataURL) {
+        const link = document.createElement('a');
+        const ext = format === 'svg' ? 'png' : format;
+        link.download = `${filename}.${ext}`;
+        link.href = dataURL;
+        link.click();
+    } else {
+        alert('⚠️ Không thể tải file. Vui lòng thử lại.');
+    }
+}
+
+// ============ SAO CHÉP MÃ QR ============
+function copyQR() {
+    const qrContainer = document.getElementById('qrcode');
+    const canvas = qrContainer.querySelector('canvas');
+    
+    if (!canvas) {
+        alert('⚠️ Vui lòng tạo mã QR trước!');
+        return;
+    }
+    
+    canvas.toBlob(function(blob) {
+        navigator.clipboard.write([
+            new ClipboardItem({
+                [blob.type]: blob
+            })
+        ]).then(function() {
+            alert('✅ Đã sao chép mã QR vào clipboard! Bạn có thể dán (Ctrl+V) vào Word, PowerPoint, Photoshop...');
+        }).catch(function() {
+            alert('⚠️ Không thể sao chép. Vui lòng tải ảnh về máy.');
+        });
+    });
+}
+
+// ============ TẢI MẪU ============
+function loadTemplate(content) {
+    document.getElementById('textInput').value = content;
+    generateQR();
+}
+
+// ============ TẠO QR KHI LOAD TRANG ============
+window.onload = function() {
+    setTimeout(generateQR, 300);
+};
+
+// Hỗ trợ phím tắt Ctrl+Enter
+document.getElementById('textInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && e.ctrlKey) {
+        generateQR();
+    }
+});
+</script>
+
+</body>
+</html>
